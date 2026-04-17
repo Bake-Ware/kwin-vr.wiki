@@ -2,7 +2,7 @@
 
 How input, selection, the transform gizmo, picking, and the HUD fit together on `6.6.3_vr_bake` after the [gut PR](https://github.com/Bake-Ware/kwin-vr/pull/10) landed.
 
-> Work surfaces (`WorkSurface*`, region snap) are gone. Window grouping replaces them — see [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). This page covers what is live today on `6.6.3_vr_bake`; group sections will be added as #3–#7 land.
+> Work surfaces (`WorkSurface*`, region snap) are gone. Window grouping replaces them — see [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). This page covers what is live today on `6.6.3_vr_bake`; group data model + radial stubs landed in [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12) (#3). Behavior sections fill in as #4–#7 land.
 
 ## 1. Input flow
 
@@ -189,17 +189,20 @@ Camera-pin window groups will live as siblings to `hudNode` once #6 lands.
 
 - **Transform** — when there is a target, sets it as `selectedNode` (gizmo).
 - **Done** — when a node is selected, clears the gizmo.
+- **Group** (#3 stub) — when there is a target. Currently logs only; real flow lands with #4.
+- **Ungroup** (#3 stub) — when target is in a `WindowGroupRegistry` group. Currently logs only.
 - Always: **Park Ray**, **Recenter**, **Grab All**, **Follow** toggle, **Blend** toggle.
 
-Group / lasso entries land with #7.
+Lasso (multi-select) entries land with #7.
 
 ## 8. Known issues & future work
 
 - **Both-click (L+R) unreliable** through some VR input pipelines. Super+Click is the reliable path.
 - **Occlusion / click-through.** Objects behind others can intercept clicks. Deferred bug.
 - **Auto-floated window loses titlebar** when its host pseudomirror is hidden — see [#11](https://github.com/Bake-Ware/kwin-vr/issues/11). Drag back to a pseudomirror to restore.
+- **Taskbar selection does not pan focus** — see [#13](https://github.com/Bake-Ware/kwin-vr/issues/13). Alt+tab and gizmo selection do; taskbar path skips `focusOn`.
 - **Radial menu visual refresh.** Covered by [#8 Restore stashed](https://github.com/Bake-Ware/kwin-vr/issues/8).
-- **Window docking / grouping.** Delivered by the [pivot](Pivot-Windows-as-Surfaces) as group modes.
+- **Window docking / grouping.** Scaffold landed ([#3](https://github.com/Bake-Ware/kwin-vr/issues/3) → [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12)) — `WindowGroup` Node + registry singleton + radial stubs (no behavior yet). Modes (`Pinned`/`Stacked`/`Camera`) and lasso land in #4–#7. See [pivot](Pivot-Windows-as-Surfaces).
 
 ## 9. File index
 

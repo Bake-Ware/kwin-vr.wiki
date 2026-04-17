@@ -12,8 +12,8 @@ Each step is a build-green commit, merged in order.
 | # | Issue | What | Status |
 |---|-------|------|--------|
 | 1 | [#2](https://github.com/Bake-Ware/kwin-vr/issues/2) | Gut work-surface code | ✅ landed via [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10) |
-| 2 | [#3](https://github.com/Bake-Ware/kwin-vr/issues/3) | `WindowGroup` scaffold (data model only) | next |
-| 3 | [#4](https://github.com/Bake-Ware/kwin-vr/issues/4) | Pin-to-window mode | |
+| 2 | [#3](https://github.com/Bake-Ware/kwin-vr/issues/3) | `WindowGroup` scaffold (data model only) | ✅ landed via [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12) |
+| 3 | [#4](https://github.com/Bake-Ware/kwin-vr/issues/4) | Pin-to-window mode | next |
 | 4 | [#5](https://github.com/Bake-Ware/kwin-vr/issues/5) | Stack mode | |
 | 5 | [#6](https://github.com/Bake-Ware/kwin-vr/issues/6) | Camera-pin mode (PIP-lite) | |
 | 6 | [#7](https://github.com/Bake-Ware/kwin-vr/issues/7) | Lasso right-drag select | |
@@ -66,6 +66,11 @@ Overloading the parent relation conflicts with the existing transient chain. Lat
 - `KwinPseudoOutputMirror` — physical displays remain mirror-pinned.
 - `CurvedPlaneGeometry` — HUD-only, distinct from the removed cylinder/sphere meshes.
 
+## Scaffold (post #3)
+
+`WindowGroup.qml` = `Node` with `groupId`, `members[]`, `mode` enum (`Pinned`/`Stacked`/`Camera`), centroid anchor + `addMember`/`removeMember`/`hasMember`/`recomputeAnchor`. `WindowGroupRegistry.qml` (singleton) = `groups[]` + `registerGroup`/`unregisterGroup`/`findById`/`findContaining`, auto-mints `wg_<ts>_<rand>` ids. `XrScene` runs an empty `Repeater3D` over the registry (parents groups under `allWindowsGrabHandle`) and exposes `Group` / `Ungroup` radial stubs that log only. Real grouping starts at #4. Single-window grouping intentionally not creatable yet — group creation lands with #7 (lasso).
+
 ## Tracked alongside
 
 - [#11](https://github.com/Bake-Ware/kwin-vr/issues/11) — auto-floated window loses titlebar when host pseudomirror hidden. Pre-existing on `6.6.3_vr_bake`; surfaced during gut testing. Fix during or after this branch.
+- [#13](https://github.com/Bake-Ware/kwin-vr/issues/13) — taskbar selection does not trigger focus pan. Pre-existing; likely fix is hooking `focusOn` to a generic `activeWindowChanged` signal. Affects regression-guards focus-pan claim.
