@@ -19,3 +19,7 @@ Before each build-green commit, run:
 4. Toggle virtual display hide
 
 Any regression here → back out before continuing.
+
+## Open follow-ups
+
+- [#11](https://github.com/Bake-Ware/kwin-vr/issues/11) — auto-floated window loses titlebar when host pseudomirror is hidden. Pre-existing bug; fix during or after the pivot branch.

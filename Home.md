@@ -18,8 +18,7 @@ Monitor-free personal computing. Apps in free 3D space, local or streamed, no re
 ## Branches
 
 - `upstream-6.6.3-raw` — Aleksandrov's VR plugin on KWin 6.6.3 (base)
-- `6.6.3_vr_bake` — integration; features merge here after test
-- `feat/windows_as_surfaces` — next major refactor (see [pivot](Pivot-Windows-as-Surfaces))
+- `6.6.3_vr_bake` — integration; features merge here after test. Pivot lands incrementally per-issue (gut [#2](https://github.com/Bake-Ware/kwin-vr/issues/2) ✅).
 
 ## Pages
 
@@ -33,4 +32,4 @@ See the sidebar. High-traffic entry points:
 ## Tracking
 
 Issues labeled `epic`, `pivot`, `gut`, `feature`, `deferred`, `regression-guard`, `bug`.
-Active epic: [#1 windows-as-surfaces pivot](https://github.com/Bake-Ware/kwin-vr/issues/1).
+Active epic: [#1 windows-as-surfaces pivot](https://github.com/Bake-Ware/kwin-vr/issues/1) — gut ✅ ([#2](https://github.com/Bake-Ware/kwin-vr/issues/2) closed via [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10)). `WindowGroup` scaffold ([#3](https://github.com/Bake-Ware/kwin-vr/issues/3)) next.

@@ -8,8 +8,7 @@ How features move between branches and why we don't bulk-port.
 |--------|------|
 | `upstream-6.6.3-raw` | Aleksandrov's VR plugin on KWin 6.6.3 + Bake's SBS wallpaper plugin (base) |
 | `6.5.5_vr` | Bake's 13 feature commits on KWin 6.5.5 (source) |
-| `6.6.3_vr_bake` | Integration — features merge here after testing |
-| `feat/windows_as_surfaces` | Next major refactor, see [pivot](Pivot-Windows-as-Surfaces) |
+| `6.6.3_vr_bake` | Integration — features merge here after testing. Pivot lands here per-issue. |
 
 ## Workflow
 
@@ -127,10 +126,10 @@ Files touched by multiple features. When porting, add only the lines for the cur
 
 ## Relationship to the pivot
 
-The port queue pre-dates [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). Once the pivot branch merges:
+The port queue pre-dates [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). Status:
 
-- **D9 Work surfaces** is dead (⚪ — superseded)
-- **A3 Radial menu** overlaps [#8 Restore stashed](https://github.com/Bake-Ware/kwin-vr/issues/8) (RadialMenu restyle stash)
-- Other features remain as listed — pivot does not block them
+- **D9 Work surfaces** — dead, gut landed in [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10) (closes [#2](https://github.com/Bake-Ware/kwin-vr/issues/2)).
+- **A3 Radial menu** — overlaps [#8 Restore stashed](https://github.com/Bake-Ware/kwin-vr/issues/8) (RadialMenu restyle stash).
+- Other features remain as listed — pivot does not block them.
 
 Re-evaluate priority after pivot commits 1–7 land.
