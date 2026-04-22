@@ -1,76 +1,38 @@
-# Pivot: Windows as Surfaces
+# Pivot: Windows as Surfaces — SUPERSEDED 2026-04-20
+
+> **Status:** the lateral-group + thumbtack + two-click "Pin To" + lasso plan described here is **abandoned**. Branch `6.6.3_vr_bake` was rolled back to `a7c3f2face` (pre-work-surfaces) as new baseline `6.6.3_vr_main` after WS-era code hard-froze the system on VR mode entry. Tag `archive/6.6.3_vr_bake_pre_rollback` marks the last bake commit.
+>
+> **Replacement direction:** natural-drag dock + stack on `feat/window_dock` off `6.6.3_vr_main`. Drag a window mostly over another → stacks; edge overlap → snap-dock side-by-side / top-bottom; drag any group member out → detaches. No radial creation, no thumbtack, no lasso.
+>
+> Page kept below for history of decisions and what NOT to do again.
+
+---
 
 **Branch:** lands incrementally onto `6.6.3_vr_bake` via per-issue PRs
-**Epic:** [#1](https://github.com/Bake-Ware/kwin-vr/issues/1)
+**Epic:** [#1](https://github.com/Bake-Ware/kwin-vr/issues/1) — closed/stale
 
 Work surfaces (curved UV-projection onto primitives) were an early attempt to give windows structure in space. The windows themselves are already the surfaces we need. Pinning two windows together makes the second a face on the first.
 
-## Sequence
-
-Each step is a build-green commit, merged in order.
+## Sequence (abandoned)
 
 | # | Issue | What | Status |
 |---|-------|------|--------|
-| 1 | [#2](https://github.com/Bake-Ware/kwin-vr/issues/2) | Gut work-surface code | ✅ landed via [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10) |
-| 2 | [#3](https://github.com/Bake-Ware/kwin-vr/issues/3) | `WindowGroup` scaffold (data model only) | ✅ landed via [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12) |
-| 3 | [#4](https://github.com/Bake-Ware/kwin-vr/issues/4) | Pin-to-window mode | next |
-| 4 | [#5](https://github.com/Bake-Ware/kwin-vr/issues/5) | Stack mode | |
-| 5 | [#6](https://github.com/Bake-Ware/kwin-vr/issues/6) | Camera-pin mode (PIP-lite) | |
-| 6 | [#7](https://github.com/Bake-Ware/kwin-vr/issues/7) | Lasso right-drag select | |
-| 7 | [#8](https://github.com/Bake-Ware/kwin-vr/issues/8) | Restore stashed (RadialMenu restyle + `followRecenterOnFocus`) | |
+| 1 | [#2](https://github.com/Bake-Ware/kwin-vr/issues/2) | Gut work-surface code | landed via [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10), now on archived branch |
+| 2 | [#3](https://github.com/Bake-Ware/kwin-vr/issues/3) | `WindowGroup` scaffold (data model only) | landed via [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12), now on archived branch |
+| 3 | [#4](https://github.com/Bake-Ware/kwin-vr/issues/4) | Pin-to-window mode | abandoned (caused freeze) |
+| 4 | [#5](https://github.com/Bake-Ware/kwin-vr/issues/5) | Stack mode | rescoped under natural-drag dock plan |
+| 5 | [#6](https://github.com/Bake-Ware/kwin-vr/issues/6) | Camera-pin mode (PIP-lite) | parked |
+| 6 | [#7](https://github.com/Bake-Ware/kwin-vr/issues/7) | Lasso right-drag select | dropped |
+| 7 | [#8](https://github.com/Bake-Ware/kwin-vr/issues/8) | Restore stashed (RadialMenu restyle + `followRecenterOnFocus`) | parked |
 
-## Group model — lateral
+## Why this approach failed
 
-Decided 2026-04-17 after the gut PR review. Overrides earlier "tree / parent = topmost" wording in #3.
+WS-era code (TransformGizmo3D + curved-primitive geometry classes added in `efd102d5a9`) survived the gut PR #10 only partially. Combined with the new WindowGroup scaffold and the pin-to attempt, VR mode entry hard-froze the compositor with no QML error logs (suppressed by journald rate limit before flush). Pre-WS baseline (`a7c3f2face`) stable; post-WS scene (even after gut) unstable on the same Qt 6.11 + RADV stack.
 
-- `WindowGroup` is a `Node` with members list, mode (`Pinned`/`Stacked`/`Camera`), own anchor transform (centroid), own geometry for the thumbtack handle.
-- Members are siblings — no parent-child window relation. Each window orients to the camera independently.
-- Always-visible thumbtack at the group anchor; drag/select target for the whole group.
-- Window in at most one group (set membership, not tree).
-- Wayland transients stay attached to their normal Wayland parent — group membership is a separate concern.
+Lesson: layered features on top of a fragile QML scene compound failure modes invisibly.
 
-### Why lateral
+## Original decisions (for reference)
 
-Overloading the parent relation conflicts with the existing transient chain. Lateral keeps Wayland semantics clean and lets each window face the user independently.
+Group model was lateral (set, not tree); members siblings; centroid anchor + thumbtack handle; modes Pinned/Stacked/Camera; lasso cone-select for multi-pick; JSON kconf persistence; mutually exclusive with pseudomirror attachment.
 
-## Group modes
-
-| Mode | Behavior |
-|------|----------|
-| **Pinned** | Members rigid-attached to the group anchor (centroid). Drag offsets preserved at group creation. Group moves as one body via the thumbtack. |
-| **Stacked** | Top-left aligned across members (reuses pseudomirror stacking values). Top window faces the camera when focused; peeks angle-offset so titlebars are visible. Click titlebar to promote, drag out to detach. |
-| **Camera** | Group node sibling to `hudNode` under the XR camera. 1:1 head tracking (vs `VrFollowMode` lag). PIP-lite. |
-
-## Lasso (cone select)
-
-- Right-click drag draws a ghost cone from the camera, base ~0.5 m out.
-- Any window plane intersecting the cone is selected.
-- Release opens a selection-aware radial; lasso over an existing group offers merge / join.
-- Cancel: Esc OR release outside the lasso.
-
-## Persistence
-
-- JSON, global (kconf store).
-- Best-effort restore by binary / wm_class on session start.
-
-## Other decisions
-
-- Pseudomirror attachment is mutually exclusive with grouping. Drag a window onto a pseudomirror = leaves the group, becomes a normal screen-mirrored window.
-- Group dissolve = members float singularly in place (no prior-pose restore).
-- Radial group actions inline at top when selection > 0.
-
-## What stayed
-
-- `SpaceAllocator3D` — still the free-space primitive; no longer treats work surfaces as blockers.
-- `VrFollowMode` — untouched; `focusOn` is central to the new flow.
-- `KwinPseudoOutputMirror` — physical displays remain mirror-pinned.
-- `CurvedPlaneGeometry` — HUD-only, distinct from the removed cylinder/sphere meshes.
-
-## Scaffold (post #3)
-
-`WindowGroup.qml` = `Node` with `groupId`, `members[]`, `mode` enum (`Pinned`/`Stacked`/`Camera`), centroid anchor + `addMember`/`removeMember`/`hasMember`/`recomputeAnchor`. `WindowGroupRegistry.qml` (singleton) = `groups[]` + `registerGroup`/`unregisterGroup`/`findById`/`findContaining`, auto-mints `wg_<ts>_<rand>` ids. `XrScene` runs an empty `Repeater3D` over the registry (parents groups under `allWindowsGrabHandle`) and exposes `Group` / `Ungroup` radial stubs that log only. Real grouping starts at #4. Single-window grouping intentionally not creatable yet — group creation lands with #7 (lasso).
-
-## Tracked alongside
-
-- [#11](https://github.com/Bake-Ware/kwin-vr/issues/11) — auto-floated window loses titlebar when host pseudomirror hidden. Pre-existing on `6.6.3_vr_bake`; surfaced during gut testing. Fix during or after this branch.
-- [#13](https://github.com/Bake-Ware/kwin-vr/issues/13) — taskbar selection does not trigger focus pan. Pre-existing; likely fix is hooking `focusOn` to a generic `activeWindowChanged` signal. Affects regression-guards focus-pan claim.
+Original details preserved in git history of this file pre-2026-04-20.

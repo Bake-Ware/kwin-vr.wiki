@@ -8,7 +8,8 @@ How features move between branches and why we don't bulk-port.
 |--------|------|
 | `upstream-6.6.3-raw` | Aleksandrov's VR plugin on KWin 6.6.3 + Bake's SBS wallpaper plugin (base) |
 | `6.5.5_vr` | Bake's 13 feature commits on KWin 6.5.5 (source) |
-| `6.6.3_vr_bake` | Integration — features merge here after testing. Pivot lands here per-issue. |
+| **`6.6.3_vr_main`** | **Current integration baseline.** Cut from `a7c3f2face` (pre-work-surfaces) as known-good after VR-mode freeze rollback 2026-04-20. New feature branches start here. |
+| `6.6.3_vr_bake` | **Archived.** Prior integration branch; rolled back due to WS-era QML stress freezing VR mode entry. Tag `archive/6.6.3_vr_bake_pre_rollback` marks the last commit (`acba70807b`, PR #12 head). Do not merge into main. |
 
 ## Workflow
 
@@ -124,12 +125,11 @@ Files touched by multiple features. When porting, add only the lines for the cur
 3. **Monado vanilla** — does CachyOS rig work without the Xreal Air patch?
 4. **Qt 6.11** — does it fix the dmabuf/Vulkan RHI issues B3 patches around?
 
-## Relationship to the pivot
+## Relationship to the pivot (now superseded)
 
-The port queue pre-dates [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). Status:
+The pivot ([Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces)) was abandoned 2026-04-20 after the rollback. Status:
 
-- **D9 Work surfaces** — dead, gut landed in [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10) (closes [#2](https://github.com/Bake-Ware/kwin-vr/issues/2)).
-- **A3 Radial menu** — overlaps [#8 Restore stashed](https://github.com/Bake-Ware/kwin-vr/issues/8) (RadialMenu restyle stash).
-- Other features remain as listed — pivot does not block them.
-
-Re-evaluate priority after pivot commits 1–7 land.
+- **D9 Work surfaces** — dead. Gut landed in PR #10 on the archived bake branch. Pre-WS `6.6.3_vr_main` baseline never had work surfaces in the first place.
+- **A3 Radial menu** — present in the pre-WS source. Restyle work parked.
+- New direction is **natural-drag dock + stack** on `feat/window_dock` off `6.6.3_vr_main`. Drag a window mostly over another → stacks; edge overlap → snap-dock; drag a member out → detaches.
+- Other features remain as listed in the port queue — re-baseline against `6.6.3_vr_main` (smaller surface area than archived bake).

@@ -1,26 +1,41 @@
 # Regression Guards
 
-Behaviors working on `6.6.3_vr_bake` that must not break as the pivot branch progresses.
+Behaviors working on `6.6.3_vr_main` (cut from `a7c3f2face`, pre-work-surfaces) that must not break as new work lands.
 
-- **Auto-float.** Window whose host output is hidden flips `client.vr=true` and re-places via `SpaceAllocator3D`. One-way; re-showing the host does not snap back.
-- **Focus pull.** On activation (taskbar, alt+tab, gizmo), focused window slides along its cam→window ray to sibling-average depth and faces the camera. Restored on defocus.
-- **Focus pan.** `VrFollowMode.focusOn(node, camera)` animates world rotation to center the focused window at `followSpeed`. Works while the normal `camera` binding is null-gated (hover/grab/menu). Re-faces the override every frame so handle rotation doesn't drift orientation. Coverage gap: taskbar activation does **not** fire it ([#13](https://github.com/Bake-Ware/kwin-vr/issues/13)) — alt+tab and gizmo selection do.
-- **World grab.** Double-click empty space latches past release; any press drops. Single click+hold = press-and-hold grab.
-- **Space allocator search cone capped at 90°.** No spawns behind the user.
-- **Pseudo-mirror.** Un/re-registers with allocator + follow-mode on hide/show.
+## Active guards
+
+- **VR mode entry stability.** Compositor must not freeze when toggling VR mode. Smoke-test after every additive change to the QML scene — pre-WS baseline is the floor, do not regress.
+- **Window scroll-depth.** Scroll wheel pushes/pulls grabbed detached windows along the ray. Clamped to configurable min/max distance via `pickRay.grabMoveClamped()`.
+- **Window resize via modifier+scroll.** Shift+scroll = horizontal, Ctrl+scroll = vertical. Calls `KwinVrHelpers.windowResize()` on the grabbed VR window.
+- **Pinch-to-resize.** `KwinVrInputFilter` pinch gestures uniform-scale the grabbed window.
+- **Reattach to pseudomirror.** A grabbed VR-floating window dropped onto a `KwinPseudoOutputMirror` becomes screen-mirrored again (`client.vr = false`).
+- **VrScreenFrame pickable.** Display frames intercept the pick ray so reattach works.
+- **outputMap on Repeater3D.** `findPseudoOutputByOutput` works even when a pseudomirror is hidden (`parent: null`).
 
 ## Test flow
 
 Before each build-green commit, run:
 
-1. Enter VR
-2. Spawn two terminals
-3. Alt-tab between them
-4. Toggle virtual display hide
+1. Toggle VR mode on. Confirm scene loads, no freeze, autostarts within ~5s.
+2. Spawn two terminals.
+3. Grab one, scroll-push/pull, modifier+scroll resize.
+4. Drag it back onto the virtual display mirror — confirm reattach.
+5. Toggle VR mode off + on again. No leak, no slowdown.
 
 Any regression here → back out before continuing.
 
+## Lost behaviors (re-implementable on `6.6.3_vr_main`)
+
+These existed on the archived `6.6.3_vr_bake` branch but are NOT on `6.6.3_vr_main`. Re-build cleanly when needed; do not cherry-pick:
+
+- Auto-float on hidden output (windows from a hidden virtual display render nowhere).
+- Focus pull / focus pan on activation (taskbar/alt+tab focus does not slide-to-front).
+- Empty-space double-click toggle latch grab.
+- TransformGizmo3D and the universal-selection gizmo flow.
+- WindowGroup data scaffold + registry singleton.
+- HUD surface (verify presence on main before relying on it; was part of post-WS work).
+
 ## Open follow-ups
 
-- [#11](https://github.com/Bake-Ware/kwin-vr/issues/11) — auto-floated window loses titlebar when host pseudomirror is hidden. Pre-existing bug; fix during or after the pivot branch.
-- [#13](https://github.com/Bake-Ware/kwin-vr/issues/13) — taskbar selection does not pan focus. Pre-existing; likely fix is hooking `focusOn` to a generic `activeWindowChanged` signal.
+- [#11](https://github.com/Bake-Ware/kwin-vr/issues/11) — auto-floated window loses titlebar when host pseudomirror is hidden. Closed-as-stale on rollback (relies on auto-float, which is gone). Re-file if/when auto-float is re-implemented.
+- [#13](https://github.com/Bake-Ware/kwin-vr/issues/13) — taskbar selection does not pan focus. Closed-as-stale (focus pan is gone). Re-file alongside focus-pan re-implementation.

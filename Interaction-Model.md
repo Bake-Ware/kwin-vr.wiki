@@ -1,8 +1,8 @@
 # Interaction Model
 
-How input, selection, the transform gizmo, picking, and the HUD fit together on `6.6.3_vr_bake` after the [gut PR](https://github.com/Bake-Ware/kwin-vr/pull/10) landed.
+> **Status 2026-04-20:** this page describes the archived `6.6.3_vr_bake` branch. The current baseline `6.6.3_vr_main` (cut from pre-work-surfaces `a7c3f2face`) is **simpler** — no `TransformGizmo3D`, no `WindowGroup`, no `selectedNode` flow, no `selectObjectAtCursor`, no auto-float, no focus pull/pan, no double-click latch grab. Sections on input ladder, picking convention, scroll/resize, pseudomirror reattach are still accurate at the file level (those QML files predate work surfaces). Sections on selection/gizmo/grouping describe lost-on-rollback behaviors and will need rewrite when re-implemented. See [Regression Guards](Regression-Guards) for what `6.6.3_vr_main` actually guarantees.
 
-> Work surfaces (`WorkSurface*`, region snap) are gone. Window grouping replaces them — see [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces). This page covers what is live today on `6.6.3_vr_bake`; group data model + radial stubs landed in [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12) (#3). Behavior sections fill in as #4–#7 land.
+How input, selection, the transform gizmo, picking, and the HUD fit together on `6.6.3_vr_bake` after the [gut PR](https://github.com/Bake-Ware/kwin-vr/pull/10) landed.
 
 ## 1. Input flow
 

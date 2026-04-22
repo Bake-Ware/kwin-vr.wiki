@@ -11,25 +11,27 @@ Monitor-free personal computing. Apps in free 3D space, local or streamed, no re
 1. **Monitors are dead.** Virtual monitor is backplane (spawn surface, size ref), never the stage.
 2. **The HUD is home.** Viewport-locked 2D surface — taskbar, PIP, perf overlay, widgets.
 3. **Physical monitors coexist gracefully.** Passthrough means both worlds visible; manage the seam.
-4. **Windows are the surfaces.** Pinning windows together gives structure — no separate primitive layer. (See [pivot](Pivot-Windows-as-Surfaces).)
+4. **Windows are the surfaces.** Pinning windows together gives structure — no separate primitive layer.
 5. **Natural language is the OS.** LLM as a first-class interaction model.
 6. **Runs on whatever you got.** Orange Pi 5B + Xreal Air up to a gaming rig. Includes Arch-in-WSL bubbling a VR shell to Windows.
 
 ## Branches
 
 - `upstream-6.6.3-raw` — Aleksandrov's VR plugin on KWin 6.6.3 (base)
-- `6.6.3_vr_bake` — integration; features merge here after test. Pivot lands incrementally per-issue (gut [#2](https://github.com/Bake-Ware/kwin-vr/issues/2) ✅, group scaffold [#3](https://github.com/Bake-Ware/kwin-vr/issues/3) ✅).
+- **`6.6.3_vr_main`** — current known-good baseline. Cut from `a7c3f2face` (last commit before work surfaces). Stable, autostarts, fast. New work branches here.
+- `6.6.3_vr_bake` — **archived**. Prior integration branch; rolled back 2026-04-20 after work-surfaces-era QML stress hard-froze the system on VR mode entry. Tag `archive/6.6.3_vr_bake_pre_rollback` marks the last commit (`acba70807b`, PR #12 head) for reference. Do not merge into main.
 
 ## Pages
 
 See the sidebar. High-traffic entry points:
 
-- [Setup](Setup) — per-GPU install paths + launch scripts (until an install script lands)
-- [Interaction Model](Interaction-Model) — input ladder, selection, gizmo, picking
-- [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces) — active roadmap
-- [Regression Guards](Regression-Guards) — behaviors that must not break
+- [Setup](Setup) — per-GPU install paths + launch scripts
+- [Regression Guards](Regression-Guards) — behaviors that must not break on `6.6.3_vr_main`
+- [Branches & Feature Delta](Branches-and-Feature-Delta) — port queue + workflow
+- [Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces) — **superseded**, kept for history
 
 ## Tracking
 
 Issues labeled `epic`, `pivot`, `gut`, `feature`, `deferred`, `regression-guard`, `bug`.
-Active epic: [#1 windows-as-surfaces pivot](https://github.com/Bake-Ware/kwin-vr/issues/1) — gut ✅ ([#2](https://github.com/Bake-Ware/kwin-vr/issues/2) → [PR #10](https://github.com/Bake-Ware/kwin-vr/pull/10)), scaffold ✅ ([#3](https://github.com/Bake-Ware/kwin-vr/issues/3) → [PR #12](https://github.com/Bake-Ware/kwin-vr/pull/12)). Pin-to-window mode ([#4](https://github.com/Bake-Ware/kwin-vr/issues/4)) next.
+
+Pivot epic [#1](https://github.com/Bake-Ware/kwin-vr/issues/1) and the WindowGroup/lateral plan are dead. New direction: **natural-drag dock + stack** on `feat/window_dock` off `6.6.3_vr_main`. Drag a window mostly over another → stacks; edge overlap → snap-dock side-by-side / top-bottom; drag any group member out → detaches. No radial creation flow, no thumbtack handle, no lasso. Issues #4–#8 stale; close or rewrite.
