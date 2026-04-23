@@ -34,4 +34,4 @@ See the sidebar. High-traffic entry points:
 
 Issues labeled `epic`, `pivot`, `gut`, `feature`, `deferred`, `regression-guard`, `bug`.
 
-Pivot epic [#1](https://github.com/Bake-Ware/kwin-vr/issues/1) and the WindowGroup/lateral plan are dead. New direction: **natural-drag dock + stack** on `feat/window_dock` off `6.6.3_vr_main`. Drag a window mostly over another → stacks; edge overlap → snap-dock side-by-side / top-bottom; drag any group member out → detaches. No radial creation flow, no thumbtack handle, no lasso. Issues #4–#8 stale; close or rewrite.
+Pivot epic [#1](https://github.com/Bake-Ware/kwin-vr/issues/1) and the WindowGroup/lateral plan are dead. Replaced by **natural-drag dock + stack** ([#14](https://github.com/Bake-Ware/kwin-vr/issues/14)) — shipped on `6.6.3_vr_main` via `feat/window_dock`. Drag a window mostly over another → stacks; edge overlap → snap-dock; drag any member out → detaches. See [Dock & Stack](Dock-and-Stack) for the full model. Issues #4–#8 stale; close or rewrite.

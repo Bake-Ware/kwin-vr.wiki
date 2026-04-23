@@ -91,6 +91,12 @@ Features in port order. Each includes branch name, deps, touched files.
 | A8 | Gaze reclaim |
 | D12 | SBS wallpaper plugin |
 
+### Complete (on `6.6.3_vr_main`)
+
+| ID | Name |
+|----|------|
+| #14 | [Dock & Stack](Dock-and-Stack) |
+
 ## Shared files map
 
 Files touched by multiple features. When porting, add only the lines for the current feature — later features will add theirs.
@@ -131,5 +137,5 @@ The pivot ([Pivot: Windows as Surfaces](Pivot-Windows-as-Surfaces)) was abandone
 
 - **D9 Work surfaces** — dead. Gut landed in PR #10 on the archived bake branch. Pre-WS `6.6.3_vr_main` baseline never had work surfaces in the first place.
 - **A3 Radial menu** — present in the pre-WS source. Restyle work parked.
-- New direction is **natural-drag dock + stack** on `feat/window_dock` off `6.6.3_vr_main`. Drag a window mostly over another → stacks; edge overlap → snap-dock; drag a member out → detaches.
+- **Natural-drag dock + stack** ([#14](https://github.com/Bake-Ware/kwin-vr/issues/14)) — ✔️ merged to `6.6.3_vr_main`. `feat/window_dock` keeps for branch history. See [Dock & Stack](Dock-and-Stack).
 - Other features remain as listed in the port queue — re-baseline against `6.6.3_vr_main` (smaller surface area than archived bake).

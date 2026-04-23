@@ -12,6 +12,17 @@ Behaviors working on `6.6.3_vr_main` (cut from `a7c3f2face`, pre-work-surfaces) 
 - **VrScreenFrame pickable.** Display frames intercept the pick ray so reattach works.
 - **outputMap on Repeater3D.** `findPseudoOutputByOutput` works even when a pseudomirror is hidden (`parent: null`).
 
+### Dock & Stack ([#14](https://github.com/Bake-Ware/kwin-vr/issues/14))
+
+- **Snap action by ray UV.** Edge band → SnapLeft/Right/Above/Below; center → Stack. Telegraph ghost previews landing rect; release commits.
+- **UV stable across stacked overlap.** UV computed via `pick.scenePosition` mapped to root's local frame, not raw `pick.uvPosition`, so action does not flip when ray crosses stack members.
+- **Stack cascade reuses `zSurfaceMarginTop`.** Step is the existing surface-margin setting; no new kcfg.
+- **Snap (L/R/A/B) lands at z=0.** Coplanar with target. Telegraph adds extra `step` in z to clear z-fighting.
+- **Group-rigid root drag.** Grabbing a stack root reparents members under it via Qt scene graph. Members follow xray naturally; restored to `allWindowsGrabHandle` on release. Members never reparented when grabbing a stack member (member-grab = single detach).
+- **Detach on grab-start.** Grabbing a stacked member immediately clears its `stackedOnto` and decrements above-siblings. Drop in space stays detached; drop on a target may re-stack via commit.
+- **Click-up promotes deterministically.** `kwinInput.leftButton` true→false with no intervening `xray.grabbedObject` set = click. Promotes the focused window if stacked. No timers.
+- **Stack-to-pseudomirror handoff.** A stack root flipped to `client.vr=false` (dropped on a pseudomirror) fans every member to its own pseudomirror via `client.vr=false` after restoring parents — no member orbiting in space.
+
 ## Test flow
 
 Before each build-green commit, run:
