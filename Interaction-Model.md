@@ -3,6 +3,13 @@
 > **Status 2026-04-20:** this page describes the archived `6.6.3_vr_bake` branch. The current baseline `6.6.3_vr_main` (cut from pre-work-surfaces `a7c3f2face`) is **simpler** — no `TransformGizmo3D`, no `WindowGroup`, no `selectedNode` flow, no `selectObjectAtCursor`, no auto-float, no focus pull/pan, no double-click latch grab. Sections on input ladder, picking convention, scroll/resize, pseudomirror reattach are still accurate at the file level (those QML files predate work surfaces). Sections on selection/gizmo/grouping describe lost-on-rollback behaviors and will need rewrite when re-implemented. See [Regression Guards](Regression-Guards) for what `6.6.3_vr_main` actually guarantees.
 >
 > **2026-04-23 update:** [Dock & Stack](Dock-and-Stack) adds natural-drag window grouping on top of `6.6.3_vr_main`. UV-banded snap actions (left/right/above/below + stack), group-rigid root drag, deterministic click-up promotion. See that page for the full model.
+>
+> **2026-04-23 QoL — grab-world bindings** (`feat/qol_grab_world`): empty-space mouse bindings in `Main.qml` now follow a simpler "grab-all with autorelease" model.
+> - **Left-click empty, no motion → toggle grab-all (latch).** Acts like the radial's Grab All, but triggered directly. Subsequent press (anywhere) releases the latch; if the release-press lands on a window, the event is propagated so the window still receives the click.
+> - **Left-click-drag empty → momentary grab-all.** Grab begins on press; release restores position-hold. Motion detected via `event.x/y` delta between press and release — any non-zero delta counts as a drag.
+> - **Right-click empty → radial menu** (moved from left). `RadialMenu.qml` button count is now derived from `buttonLabels.length` so adding/removing entries doesn't require touching the Repeater model.
+> - New XrScene aliases for Main.qml: `worldGrabbed` (bool, `pickRay.grabbedObject === allWindowsGrabHandle`) and `cursorHoverObject` (passthrough from `focusTracking`).
+> - Window-hover clicks untouched — same `event.accepted = false` fallthrough as before.
 
 How input, selection, the transform gizmo, picking, and the HUD fit together on `6.6.3_vr_bake` after the [gut PR](https://github.com/Bake-Ware/kwin-vr/pull/10) landed.
 
