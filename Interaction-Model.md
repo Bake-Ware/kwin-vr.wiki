@@ -10,6 +10,8 @@
 > - **Right-click empty → radial menu** (moved from left). `RadialMenu.qml` button count is now derived from `buttonLabels.length` so adding/removing entries doesn't require touching the Repeater model.
 > - New XrScene aliases for Main.qml: `worldGrabbed` (bool, `pickRay.grabbedObject === allWindowsGrabHandle`) and `cursorHoverObject` (passthrough from `focusTracking`).
 > - Window-hover clicks untouched — same `event.accepted = false` fallthrough as before.
+>
+> **2026-04-23 QoL — scroll on world grab** (`feat/qol_scroll_world_depth`): `scrollGrab()` in `XrScene.qml` now also moves the whole-world grab along the ray when `pickRay.grabbedObject === allWindowsGrabHandle`. Reuses the same `grabScrollSensitivity` / `grabScrollMinDistance` / `grabScrollMaxDistance` config keys as the per-window case. Resize paths (Shift/Ctrl + wheel) remain window-only — their guards on `KwinApplicationWindow` are unchanged.
 
 How input, selection, the transform gizmo, picking, and the HUD fit together on `6.6.3_vr_bake` after the [gut PR](https://github.com/Bake-Ware/kwin-vr/pull/10) landed.
 
