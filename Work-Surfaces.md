@@ -130,39 +130,55 @@ Two drag modes, user-selectable per-drag:
 
 Solo windows keep their existing single-window drag semantics — Shift is a no-op until they're in a surface.
 
-## Control bar
+## Control tab
 
-A theme-styled control strip at the bottom edge of every window (solo or grouped). Always visible. Matches the user's KDE Plasma theme via `PlasmaComponents3` / `PlasmaCore` imports — same widgets used by the system everywhere else, so visual language stays consistent.
+A theme-styled folder-tab widget at the **top-right** of every window and every surface. Sits above the window/surface top edge, short (not full-width), right-justified, shaped like a file-folder tab. Always visible. Applied unconditionally by the VR wrapper to all windows — SSD-decorated, Wayland-native borderless, everything — so behavior is consistent regardless of client decoration preference. The wrapper treats VR mode as its own UX layer.
 
-### Contents (v1)
+Matches the user's KDE Plasma theme via `PlasmaComponents3` / `PlasmaCore` / `Kirigami` imports — no custom styling, system theme Just Works.
+
+### Contents (identical for window-tab and group-tab)
 
 Left → right:
 
-1. **Drag handle** — grip icon, thick-cursor affordance. Dragging it = group-rigid drag (or window drag if solo).
-2. **Curvature slider** — `PlasmaComponents3.Slider`, range 0.0–6.0, live-binds to effective curvature. On change:
-   - If window is solo → sets `curvatureOverride`.
-   - If window is in surface → by default sets the **surface curvature** (group-coherent intent). Alt-held during drag → sets window-local `curvatureOverride` instead. Tiny toggle next to slider switches the default mode if needed.
-3. **Flatten** button (group context only) — resets surface curvature to 0 and clears all member overrides.
-4. **Detach** button (group context only) — explicit pull-out-of-group action, equivalent to Shift+drag + release in empty space.
-5. **Close** — standard close action (redundant with decorator close, but useful for undecorated windows).
+1. **Grip** — large handle icon on the left side of the tab. Together with any non-icon pixel on the tab, this area = drag affordance.
+2. **Curvature button** (`∿`) — click opens a slider popup. Slider popup live-binds to the curvature value this tab controls (window override for window-tab, surface curvature for group-tab).
+3. *(future)* **Transparency button** (`◫`) — same popup-slider pattern as curvature.
+4. *(future)* **PIP button** (`□`) — click opens a 4-corner picker. Pick corner → pin window as PIP to that viewport corner.
+5. *(future)* **Pin button** — toggles window/group pin state.
+
+Tab width is content-driven. Today it fits grip + one button; grows as future buttons land.
+
+**Close is NOT on the tab.** Close stays on the existing SSD decoration (for decorated windows) and the radial menu path. Borderless windows without SSD close can still be closed via radial/keybind — explicitly accepted.
+
+### Drag affordance
+
+- Any non-icon pixel on the tab = drag handle.
+- Grip icon is a visual hint for the draggable region, not a separate hit target.
+- Dragging a window-tab = drags that window. If the window is in a surface, Shift during drag detaches; plain drag = group-rigid drag of the surface (carries siblings).
+- Dragging a group-tab = group-rigid drag of the surface, always. No per-window detach from group-tab.
+
+### Curvature resolution (final)
+
+- **Window-tab slider** → sets that window's `curvatureOverride` only. Never touches surface or siblings.
+- **Group-tab slider** → sets surface curvature AND clears all member windows' overrides. "Flatten to surface" is implicit in adjusting the group slider. No separate flatten button needed — setting the group value IS flattening.
+
+This gives the "what you set is what changes" invariant — no hidden modifiers, no Alt-held behavior.
 
 ### Placement
 
-- Bar rendered in world space as part of the window's own geometry, below the window plane.
-- Height: ~24 world-px at default ppu (tunable via `windowControlBarHeight` kcfg).
-- Inherits window's curvature (lies on same manifold tangent).
-- For stacked windows: control bar shown **only on the top-of-stack window** (siblings hidden). Stack siblings share the visible bar since they share the surface.
-- For docked clusters: each window in the cluster gets its own bar (they're side-by-side, not overlapping).
+- Tab rendered as a child `Node` of the window delegate (for window-tab) or the surface node (for group-tab).
+- Positioned at top-right of its owner's bounding rect in local space.
+- Height: `KWinVRConfig.windowControlTabHeight` world-px (default 28).
+- Width: content-driven, capped at `windowControlTabMaxWidth` (default 180 px).
+- Rides the curve — its own geometry bends with the owner's curvature tangent at the top edge.
+- Stack siblings: tab shown only on the top-of-stack window (siblings are occluded by cascade anyway).
+- Group-tab only exists when `surface.members.length > 1`. Single-member surfaces show only their window-tab.
 
-### Theme sourcing
+### Pickray + hit-testing
 
-```qml
-import org.kde.plasma.components as PlasmaComponents3
-import org.kde.plasma.core as PlasmaCore
-import org.kde.kirigami as Kirigami
-```
-
-Colors from `Kirigami.Theme`. Icons from `Kirigami.Icon` (system theme). Slider + buttons from `PlasmaComponents3`. No custom styling — the bar should look like a Plasma panel strip.
+- Tab is a separate pickable `Node` sibling of the window plane, with its own `grabHandle: null` semantics (non-icon area → falls through to drag, icon regions → absorb click for button action).
+- Button popups (curvature slider, PIP picker) are additional Nodes instantiated on click, anchored to the tab, dismissed on click-outside or second click on their originating button.
+- PlasmaComponents3.Slider VR-cooperation is the main risk — flagged as open question #3; fallback is a custom slider widget using same Kirigami.Theme colors.
 
 ## Config keys
 
@@ -176,11 +192,18 @@ New kcfg entries in `kwinvr.kcfg`:
   <max>6.0</max>
 </entry>
 
-<entry name="windowControlBarHeight" type="Int">
-  <label>Height of the per-window VR control bar in display pixels</label>
-  <default>24</default>
-  <min>16</min>
+<entry name="windowControlTabHeight" type="Int">
+  <label>Height of the per-window/group VR control tab in display pixels</label>
+  <default>28</default>
+  <min>20</min>
   <max>48</max>
+</entry>
+
+<entry name="windowControlTabMaxWidth" type="Int">
+  <label>Maximum width of the VR control tab in display pixels</label>
+  <default>180</default>
+  <min>120</min>
+  <max>320</max>
 </entry>
 
 <entry name="workSurfaceGroupDragModifier" type="String">
@@ -194,16 +217,18 @@ The grab-world QoL's `grabScroll*` keys continue to apply to both per-window and
 ## Files to touch / create
 
 **New:**
-- `src/plugins/vr/qml/WorkSurface.qml` — the Node type + registry logic.
-- `src/plugins/vr/qml/WindowControlBar.qml` — theme-styled control strip.
+- `src/plugins/vr/qml/WorkSurface.qml` — the Node type + per-instance lifecycle.
+- `src/plugins/vr/qml/WorkSurfaceRegistry.qml` — scene-level singleton hosting all active surfaces, with join/merge/detach/bisect/dissolve logic.
+- `src/plugins/vr/qml/WindowControlTab.qml` — theme-styled folder tab. Used for both window-tab and group-tab (parameterized by scope).
+- `src/plugins/vr/qml/CurvatureSliderPopup.qml` — Plasma slider popup anchored to the curvature button.
 
 **Modified:**
-- `src/plugins/vr/qml/XrScene.qml` — host a `WorkSurfaceRegistry` singleton. Update `cursorHoverObject`/`grab()` paths to be surface-aware (grab of a member → grab of the surface node).
-- `src/plugins/vr/qml/WindowSnapManager.qml` — on snap apply, call into registry to join/merge/create. Teach snap evaluation to use surface bounding box (not single-window bbox) when the dragged thing is a surface member.
-- `src/plugins/vr/qml/KwinSurfacedWindow3D.qml`, `src/plugins/vr/qml/KwinDecoratedSurfacedWindow3D.qml` — swap flat geometry for `CurvedPlaneGeometry` bound to effective curvature. Add the control bar at bottom. Add `surfaceUv` pose derivation when `workSurface` is set.
-- `src/plugins/vr/qml/Main.qml` — Alt+wheel handler for window curvature override, Alt+Shift+wheel for surface.
-- `src/plugins/vr/kwinvr.kcfg` — new entries.
-- `src/plugins/vr/kcm/ui/` — default curvature spinbox + control bar height spinbox in appearance tab.
+- `src/plugins/vr/qml/XrScene.qml` — host `WorkSurfaceRegistry`. Update `cursorHoverObject`/`grab()` paths to be surface-aware (grab of a member with plain drag → grab the surface node).
+- `src/plugins/vr/qml/WindowSnapManager.qml` — on snap apply, call into registry. Teach snap evaluation to use surface bounding box when dragged thing is a surface member. Detach on Shift+drag.
+- `src/plugins/vr/qml/KwinSurfacedWindow3D.qml`, `src/plugins/vr/qml/KwinDecoratedSurfacedWindow3D.qml` — swap flat geometry for `CurvedPlaneGeometry` bound to effective curvature. Instantiate `WindowControlTab` as a child Node at top-right. Derive local pose from `workSurface.surfaceUv` when surface-parented.
+- `src/plugins/vr/qml/Main.qml` — Alt+wheel on hovered window cycles through curvature values (quick-adjust without opening tab slider).
+- `src/plugins/vr/kwinvr.kcfg` — new entries (see Config keys section).
+- `src/plugins/vr/kcm/ui/` — default curvature spinbox + tab size spinboxes in appearance tab.
 
 **Tests:**
 - Add unit tests for `WorkSurfaceRegistry.bisect()` with the T-shape + mixed cases from the lifecycle section. Pure QML logic, should be straightforward with `autotests/`.
@@ -214,25 +239,29 @@ The grab-world QoL's `grabScroll*` keys continue to apply to both per-window and
 
 - WorkSurface node + registry + lifecycle (create/merge/detach/bisect/dissolve).
 - Curvature rendering on windows (flat delegates → curved).
-- Default curvature kcfg + resolve chain.
-- Group-rigid drag on plain grab; detach via Shift+drag.
-- Control bar with: drag handle, curvature slider, flatten, detach, close.
-- Alt+wheel / Alt+Shift+wheel.
-- Bisection in **first pass** for shakedown.
+- Default curvature kcfg + resolve chain (window override → surface → global default).
+- Group-rigid drag on plain grab; detach via Shift+drag on window body.
+- Control tab at top-right (identical spec for window-tab and group-tab): grip + curvature button + slider popup.
+- Alt+wheel on hovered window = quick curvature nudge (bypasses popup).
+- Bisection in **first pass** for shakedown — linear, T-shape, mixed-dock-stack cases all exercised.
 
 ### Phase 2 (follow-up)
 
-- Persist per-window `curvatureOverride` across sessions (keyed by window resourceClass/resourceName).
+- Transparency, PIP corner selector, pin buttons on the tab (design stub already in place).
+- Slide-together on middle-detach (windows animate closed over the gap).
+- Persist per-window `curvatureOverride` across sessions (keyed by resourceClass/resourceName).
 - Snap preview telegraph shows surface-level outline, not single-window landing size.
 - Nested surfaces (surface-in-surface) if layouts demand it.
-- Control bar at **group level** (one bar for the whole surface, not per-window) as an option — useful for tight docked clusters.
 
-## Open questions
+## Resolved decisions (2026-04-23)
 
-- **UV recompute on layout change.** When user drags a docked chain's middle element, how do UVs of adjacent members shift? Probably: hold neighbor UVs fixed in surface space, let dragged element freely move, on release re-snap its UV to adjacency-implied position. Needs prototype.
-- **Control bar hit-testing vs window body.** The bar lives below the window plane. Pickray hits — are bar widgets their own pick objects or part of window node? Probably separate `Node` siblings with their own `grabHandle: null` so they participate in the pick-test but don't trigger the grab-window path.
-- **Slider in VR.** Plasma slider drag UX in VR — need to make sure `PlasmaComponents3.Slider` handles VR pointer events cleanly. Fallback: custom VR-friendly slider widget with the same visual style if stock one misbehaves.
-- **Stack curvature.** When windows are stacked (cascade offset), curvature along the cascade axis gets weird. Maybe stacks flatten automatically? Or the cascade offsets are applied in surface-local tangent space? Flag for testing.
+- **UV recompute on detach.** Other members stay put; UV recomputes for dragged element only, on release. Phase 2 considers "slide together" close-the-gap animation.
+- **Control tab hit-testing.** Separate Node siblings of the window plane with non-icon area falling through to drag, icon regions absorbing clicks for actions.
+- **Plasma slider in VR.** Flagged as open risk — fallback is a custom widget with `Kirigami.Theme` colors if stock one misbehaves in VR pointer space.
+- **Stack cascade + curvature.** Cascade offsets applied in surface-local tangent frame at the stack base's UV, so cascades bend with the manifold.
+- **Unconditional tab decoration.** VR wrapper adds the top-right tab to all windows regardless of client SSD preference. Close stays on decoration (or radial) — not duplicated on the tab.
+- **Tab identical for solo and grouped windows.** No context-dependent buttons. Group-tab is a separate tab anchored to the surface bbox, shown only when members > 1.
+- **Curvature semantics.** Window-tab slider sets window override only. Group-tab slider sets surface curvature AND clears member overrides. No modifiers, no hidden state.
 
 ## Cross-links
 
