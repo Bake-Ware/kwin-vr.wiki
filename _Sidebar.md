@@ -11,6 +11,7 @@
 **Development**
 - [Interaction Model](Interaction-Model)
 - [Dock & Stack](Dock-and-Stack)
+- [Work Surfaces](Work-Surfaces)
 - [Branches & Feature Delta](Branches-and-Feature-Delta)
 - [Regression Guards](Regression-Guards)
 
